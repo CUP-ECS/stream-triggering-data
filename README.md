@@ -81,7 +81,8 @@ on 2026-11-29 (CabanaGhost `2026-11-11-full` and `2026-11-20-sdma`, aCG `2026-11
 `2026-10-15-develop` and `2026-10-16-patch1`) are at commit `e8aeb02`
 (`git show e8aeb02:data/<Exp>/TUOLUMNE/<file>`). The four Frontier CabanaGhost batches merged into `2026-11-29-full` (`2026-11-28-full`,
 `2026-11-29-512-r1`, `2026-11-29-1024-r1`, `2026-11-29-512-1024-r2-5`) and the two 1-64-node sweeps it
-replaces (`2026-11-26-sweep64`, `2026-11-28-sweep64`) are at commit `675543f`.
+replaces (`2026-11-26-sweep64`, `2026-11-28-sweep64`) are at commit `675543f`. So are the Frontier ping-pong batches that
+`2026-11-27-full-ipc` replaces (`2026-11-25-full`, `2026-11-27-full`).
 
 | Experiment | System | Label | Notes |
 |---|---|---|---|
@@ -89,7 +90,7 @@ replaces (`2026-11-26-sweep64`, `2026-11-28-sweep64`) are at commit `675543f`.
 | CabanaGhost | Tuolumne | `2026-11-22-warmup` | `gol -w` (`CBG_WARMUP=1`): one-time communication costs stay out of the solve time. 128N-r4 and 256N-r1 missing (killed); 4 repeats there was judged enough |
 | aCG | Tuolumne | `2026-11-28-full` | 1200/1200 runs; `rccl` with the aCG mask fix and LC's fast-env settings |
 | CabanaGhost | Frontier | `2026-11-29-full` | 1-1024 nodes, 5 repeats, coarse and fine: 2199 runs. Merged from four batches (1-256 nodes ran 11-28; 512/1024 needed `--gpu-counters=0`, OLCF known issue OLCFDEV-1890); one 2.7× outlier run removed (30 GB Rsend, 1024 nodes × 8, repeat 3, so that point has 4 runs). Details in `2026-11-29-full.run-info.txt` |
-| PingPong | Frontier | in progress | Phase 7 of the meta repo; not yet reduced to one batch |
+| PingPong | Frontier | `2026-11-27-full-ipc` | 5 trials, 4 B–1 GiB; every test of the earlier Frontier batches plus `ipc` (direct HIP IPC, on-node reference). Same ST build as CabanaGhost `2026-11-29-full` (`493e70b`) |
 
 Background for the CabanaGhost timing change: the meta repo's `knowledge/findings/cabanaghost-results.md`.
 
