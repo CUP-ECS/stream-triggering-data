@@ -76,16 +76,16 @@ fi
     echo "submitted: $(date -Is) from $(hostname)"
     echo "scripts: $(sd_repo_line stream-triggering-data "$SD_ROOT")"
     echo "modules: $SD_MODULES"
-    for v in SD_NODE_LIST SD_REPEATS SD_JOB_MINUTES SD_CHAIN $(sd_preset_vars "$EXPERIMENT"); do
+    for v in SD_NODE_LIST SD_REPEATS SD_REPEAT_FIRST SD_JOB_MINUTES SD_CHAIN $(sd_preset_vars "$EXPERIMENT"); do
         echo "$v: ${!v:-}"
     done
 } > "${RUN_DIR}/run-info.txt"
 
-sd_log "$EXPERIMENT ($PRESET) on $SD_SYSTEM: nodes [$SD_NODE_LIST] x $SD_REPEATS repeat(s)"
+sd_log "$EXPERIMENT ($PRESET) on $SD_SYSTEM: nodes [$SD_NODE_LIST] x repeats ${SD_REPEAT_FIRST}-${SD_REPEATS}"
 sd_log "run directory $RUN_DIR"
 
 prev=""
-for (( r=1; r<=SD_REPEATS; r++ )); do
+for (( r=SD_REPEAT_FIRST; r<=SD_REPEATS; r++ )); do
     [ "$SD_CHAIN" = "repeat" ] && prev=""
     for nodes in $SD_NODE_LIST; do
         name="${EXPERIMENT}-${nodes}N-r${r}"

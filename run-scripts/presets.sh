@@ -11,6 +11,10 @@
 #   SD_NODE_LIST   node counts; one batch job per node count per repeat
 #   SD_REPEATS     independent trials (the paper used 5). Repeat r of every node count is its
 #                  own job, so each trial gets its own allocation
+#   SD_REPEAT_FIRST first repeat to submit (default 1): SD_REPEAT_FIRST=2 SD_REPEATS=5 submits
+#                  repeats 2-5, to finish a batch whose repeat 1 ran under another label (the
+#                  CSV's Run column is the file name, <SYSTEM>-<nodes>N-r<repeat>, so it must not
+#                  repeat)
 #   SD_JOB_MINUTES wall-time limit of each job
 #   SD_CHAIN       all: every job waits for the one before it; repeat: jobs within a repeat
 #                  wait for each other, repeats run side by side; none: no dependencies
@@ -124,7 +128,8 @@ sd_preset() {
         acg|pingpong) SD_CHAIN="${SD_CHAIN:-all}" ;;
         *) SD_CHAIN="${SD_CHAIN:-repeat}" ;;
     esac
-    export SD_NODE_LIST SD_REPEATS SD_JOB_MINUTES SD_CHAIN
+    SD_REPEAT_FIRST="${SD_REPEAT_FIRST:-1}"
+    export SD_NODE_LIST SD_REPEATS SD_REPEAT_FIRST SD_JOB_MINUTES SD_CHAIN
     export PP_START_EXP PP_END_EXP PP_ITER_DIVISOR PP_TESTS
     export CBG_PPN CBG_SIZES CBG_VARIANTS CBG_ITERS CBG_PRINT_FREQ CBG_WARMUP
     export ACG_PPN ACG_MATRICES ACG_BACKENDS ACG_MATRIX_DIR ACG_PARTITION_DIR ACG_TRIALS ACG_MAX_ITERATIONS
