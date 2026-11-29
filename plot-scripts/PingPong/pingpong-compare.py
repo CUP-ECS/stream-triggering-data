@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Compare two sets of PingPong runs (e.g. a library patch against develop) on one machine.
-# Example (from this directory):
-# python3 pingpong-compare.py --new ../../data/PingPong/TUOLUMNE/2026-10-16-patch1.csv --new-label patch1 \
-#     --base ../../data/PingPong/TUOLUMNE/2026-10-15-develop.csv --base-label develop --stat both
+# Example (from this directory; an older batch can come from git history, e.g. the October 16
+# Tuolumne data: git show e8aeb02:data/PingPong/TUOLUMNE/2026-10-16-patch1.csv > /tmp/patch1.csv):
+# python3 pingpong-compare.py --new ../../data/PingPong/TUOLUMNE/2026-11-11-full.csv --new-label 2026-11 \
+#     --base /tmp/patch1.csv --base-label patch1 --stat both
 # The machine name in the titles is the CSV's directory (data/PingPong/<SYSTEM>/).
 
 from pathlib import Path

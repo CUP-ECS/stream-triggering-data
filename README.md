@@ -75,17 +75,20 @@ Buffering `raw`). CabanaGhost `cxi` or `mpi`, with Buffering `sb` (Send) or `db`
 
 ## Which data is current
 
-Files are never overwritten, so older batches stay next to the ones that replace them.
+One batch per experiment and system: the latest complete one. Superseded, partial and diagnostic
+batches are removed once their replacement is in, and stay in git history; the Tuolumne ones removed
+on 2026-11-29 (CabanaGhost `2026-11-11-full` and `2026-11-20-sdma`, aCG `2026-11-24-full`, ping-pong
+`2026-10-15-develop` and `2026-10-16-patch1`) are at commit `e8aeb02`
+(`git show e8aeb02:data/<Exp>/TUOLUMNE/<file>`).
 
-| Experiment | Label | Status |
-|---|---|---|
-| CabanaGhost, Tuolumne | `2026-11-22-warmup` | **Current** (paper data). `gol -w` (`CBG_WARMUP=1`): one-time communication costs stay out of the solve time. 128N-r4 and 256N-r1 are missing (killed); 4 repeats there was judged enough |
-| CabanaGhost, Tuolumne | `2026-11-11-full` | **Superseded** by `2026-11-22-warmup`. Paper-era timing: Cray MPICH's first SDMA copy (~0.1–0.3 s per run) lands in the solve time, inflating its time at 4 GPUs per node and at 1–2 ranks. Kept for comparison |
-| CabanaGhost, Tuolumne | `2026-11-20-sdma` | Diagnostic: the `mpi_nosdma` variant against the default, 1–16 nodes, paper-era timing |
-| PingPong, Tuolumne | `2026-11-11-full` | Current |
-| PingPong, Tuolumne | `2026-10-15-develop`, `2026-10-16-patch1` | Earlier ST builds (before the Phase 5 CREDIT fix); comparison only |
+| Experiment | System | Label | Notes |
+|---|---|---|---|
+| PingPong | Tuolumne | `2026-11-11-full` | 5 trials, 4 B–1 GiB |
+| CabanaGhost | Tuolumne | `2026-11-22-warmup` | `gol -w` (`CBG_WARMUP=1`): one-time communication costs stay out of the solve time. 128N-r4 and 256N-r1 missing (killed); 4 repeats there was judged enough |
+| aCG | Tuolumne | `2026-11-28-full` | 1200/1200 runs; `rccl` with the aCG mask fix and LC's fast-env settings |
+| PingPong, CabanaGhost | Frontier | in progress | Phase 7 of the meta repo; not yet reduced to one batch each |
 
-Background for the CabanaGhost timing change: the meta repo's `knowledge/CabanaGhostResultsExplained.md`.
+Background for the CabanaGhost timing change: the meta repo's `knowledge/findings/cabanaghost-results.md`.
 
 ## How the tables are computed
 

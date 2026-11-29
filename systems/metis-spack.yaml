@@ -1,6 +1,6 @@
 # METIS for aCG on Tuolumne, through a Spack environment (Frontier uses its `metis` module instead,
 # listed in frontier.modules). Needs Spack >= 1.0 (c:/cxx: requirements, extra_attributes.compilers);
-# Tuolumne has 1.1.1. Installed and checked this way on 2026-11-09 (knowledge/metis-tuolumne.md in
+# Tuolumne has 1.1.1. Installed and checked this way on 2026-11-09 (knowledge/findings/metis-tuolumne.md in
 # the ST-project-testing repo).
 #
 #   spack env create st-metis systems/metis-spack.yaml

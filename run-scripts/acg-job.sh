@@ -13,17 +13,17 @@
 #               OMP_PROC_BIND=spread OMP_PLACES=threads and aCG starts OpenMP before ncclCommInitRank,
 #               which pinned RCCL's proxy threads to the main thread's core, 5-40x slower off-node;
 #               aCG now gives ncclCommInitRank the rank's pre-OpenMP mask. ST-project-testing
-#               knowledge/phase6-plan.md, "aCG full: first results")
+#               knowledge/phases/phase6-plan.md, "aCG (2026-11-28-full)")
 #
 # Modifiers, appended to any backend with '+' (e.g. mpi+g+mcheck+pad7). Kept from the diagnosis of
-# aCG's setup crash (knowledge/acg-setup-crash.md in ST-project-testing), for the next memory error:
+# aCG's setup crash (knowledge/findings/acg-setup-crash.md in ST-project-testing), for the next memory error:
 #   +pad<N>   adds ACG_PAD=<N x's> to the environment: shifts the processes' memory layout by N bytes
 #             and changes nothing else (does a crash follow layout rather than MPI settings?)
 #   +g        runs <prefix>/acg/bin/acg-hip-g (build-scripts/build.sh acg-g): the same code with debug
 #             information, so backtraces from cores name functions and lines
 #   +mcheck   MALLOC_CHECK_=3: glibc's checking malloc, which checks each block when it's freed and
 #             aborts at the first damaged one (glibc 2.28 has it built in)
-# For RCCL's environment (only the rccl backend; ST-project-testing knowledge/phase6-plan.md, "aCG full"):
+# For RCCL's environment (only the rccl backend; ST-project-testing knowledge/phases/phase6-plan.md, "aCG (2026-11-28-full)"):
 #   +ncdebug  NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET: RCCL logs its net plugin, provider, NICs,
 #             transport per peer (NET/OFI GDRDMA, NET/Socket, P2P/IPC) and CPU affinity
 #   +oldenv   the settings before 2026-11-27 (Derek's earlier aws-ofi-nccl runs) instead of LC's
