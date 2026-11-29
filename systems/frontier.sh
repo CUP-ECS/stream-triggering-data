@@ -32,6 +32,8 @@ SD_PARTITION="${SD_PARTITION:-batch}"
 SD_QOS="${SD_QOS:-}"
 
 sd_system_env() {
+    # XNACK on, as Tuolumne (paper era). Jobs over 500 nodes need --gpu-counters=0 with it
+    # (sd_submit; OLCFDEV-1890).
     export HSA_XNACK=1
     # aCG's METIS comes from the metis module (frontier.modules), not <prefix>/metis: it exports
     # OLCF_METIS_ROOT (probe, 2026-11-25). An explicit METIS_DIR wins.
@@ -105,9 +107,16 @@ sd_submit() {
     for kv in "$@"; do
         export_list+=",$kv"
     done
+    # --gpu-counters=0: OLCF's rocprofiler GPU-counter sampling daemon, on by default for jobs over
+    # 500 nodes since 2026-08-25, hangs XNACK-enabled programs (HSA_XNACK=1, sd_system_env) in the
+    # first HIP kernel or code-object load: known issue OLCFDEV-1890, Frontier user guide. It is
+    # what hung every 512/1024-node job in Phase 7 (meta repo knowledge/frontier/scale-hang.md).
+    # Off for every size, so no run is profiled. SD_GPU_COUNTERS=1 requests it; =default leaves
+    # OLCF's default.
     local args=(--parsable --nodes="$nodes" --exclusive --time="$minutes"
                 --account="$SD_ACCOUNT" --partition="$SD_PARTITION"
                 --job-name="$name" --output="$log" --export="$export_list")
+    [ "${SD_GPU_COUNTERS:-0}" != default ] && args+=(--gpu-counters="${SD_GPU_COUNTERS:-0}")
     [ -n "$SD_QOS" ] && args+=(--qos="$SD_QOS")
     [ -n "$after" ] && args+=(--dependency=afterany:"$after")
     if sd_dry; then
