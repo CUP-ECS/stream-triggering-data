@@ -33,6 +33,11 @@ if [ "${CBG_WARMUP:-1}" = 1 ]; then
         || sd_die "CBG_WARMUP=1 but $GOL has no -w: rebuild CabanaGhost (dc029f9 or later), or set CBG_WARMUP=0"
 fi
 
+# A hung run costs minutes, not the job: the longest run (1 GPU, 30 GB) takes under 2 minutes.
+# Frontier 2026-11-28-full: without a step limit, a run that never started at 512 and 1024 nodes
+# held every 512- and 1024-node job to its 45-minute limit.
+export SD_STEP_MINUTES="${SD_STEP_MINUTES:-5}"
+
 sd_run_header "$OUT" "$NODES"
 
 run_variant() {
