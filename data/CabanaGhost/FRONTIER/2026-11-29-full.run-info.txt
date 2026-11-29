@@ -1,0 +1,161 @@
+experiment: cabana-ghost
+preset: full
+system: frontier
+label: 2026-11-29-full
+merged: 2026-11-29 from four batches (same build: identical manifest.txt), each run-info below verbatim:
+  2026-11-28-full (1-256 nodes; its 512/1024 jobs all timed out: OLCF GPU-counter daemon + HSA_XNACK=1, OLCFDEV-1890)
+  2026-11-29-512-r1, 2026-11-29-1024-r1, 2026-11-29-512-1024-r2-5 (512/1024 nodes, --gpu-counters=0)
+  the sources stay in git history: git show 675543f:data/CabanaGhost/FRONTIER/<label>.{csv,run-info.txt,manifest.txt}
+removed run (Derek, 2026-11-29; a 2.7x outlier, logs clean, unexplained; meta repo knowledge/frontier/README.md):
+  frontier,MI250,cxi,db,coarse,1024,8,61440,1000,0.127822,0.285497,FRONTIER-1024N-r3
+rows: 2199 (2200 runs minus 1)
+
+=== 2026-11-28-full.run-info.txt
+experiment: cabana-ghost
+preset: full
+system: frontier
+label: 2026-11-28-full
+prefix: /lustre/orion/csc698/scratch/dschafer/st-project/frontier/rocm7.14-mpich9.1.0
+submitted: 2026-11-28T17:15:26-05:00 from login09
+scripts: stream-triggering-data /lustre/orion/scratch/dschafer/csc698/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks 890e69df006581696c8e8779cc9fe7f3c94efc6b clean
+modules: libfabric/2.3.1 PrgEnv-cray/8.7.0 cpe/26.03 cce/21.0.4 cray-mpich/9.1.0 rocm/7.14.1 craype-accel-amd-gfx90a metis/5.1.0
+SD_NODE_LIST: 1 2 4 8 16 32 64 128 256 512 1024
+SD_REPEATS: 5
+SD_JOB_MINUTES: 45
+SD_CHAIN: repeat
+CBG_PPN: 1 2 4 8
+CBG_SIZES: 16384 61440
+CBG_VARIANTS: cxi-db-coarse cxi-sb-coarse cxi-db-fine cxi-sb-fine mpi-sb-coarse
+CBG_ITERS: 1000
+CBG_PRINT_FREQ: 200
+CBG_WARMUP: 1
+job: cabana-ghost-1N-r1 6025238
+job: cabana-ghost-2N-r1 6025239
+job: cabana-ghost-4N-r1 6025240
+job: cabana-ghost-8N-r1 6025241
+job: cabana-ghost-16N-r1 6025242
+job: cabana-ghost-32N-r1 6025243
+job: cabana-ghost-64N-r1 6025245
+job: cabana-ghost-128N-r1 6025246
+job: cabana-ghost-256N-r1 6025247
+job: cabana-ghost-512N-r1 6025248
+job: cabana-ghost-1024N-r1 6025249
+job: cabana-ghost-1N-r2 6025250
+job: cabana-ghost-2N-r2 6025251
+job: cabana-ghost-4N-r2 6025252
+job: cabana-ghost-8N-r2 6025253
+job: cabana-ghost-16N-r2 6025254
+job: cabana-ghost-32N-r2 6025255
+job: cabana-ghost-64N-r2 6025256
+job: cabana-ghost-128N-r2 6025257
+job: cabana-ghost-256N-r2 6025258
+job: cabana-ghost-512N-r2 6025259
+job: cabana-ghost-1024N-r2 6025260
+job: cabana-ghost-1N-r3 6025261
+job: cabana-ghost-2N-r3 6025262
+job: cabana-ghost-4N-r3 6025263
+job: cabana-ghost-8N-r3 6025264
+job: cabana-ghost-16N-r3 6025265
+job: cabana-ghost-32N-r3 6025266
+job: cabana-ghost-64N-r3 6025267
+job: cabana-ghost-128N-r3 6025268
+job: cabana-ghost-256N-r3 6025269
+job: cabana-ghost-512N-r3 6025270
+job: cabana-ghost-1024N-r3 6025271
+job: cabana-ghost-1N-r4 6025272
+job: cabana-ghost-2N-r4 6025273
+job: cabana-ghost-4N-r4 6025274
+job: cabana-ghost-8N-r4 6025275
+job: cabana-ghost-16N-r4 6025276
+job: cabana-ghost-32N-r4 6025277
+job: cabana-ghost-64N-r4 6025278
+job: cabana-ghost-128N-r4 6025279
+job: cabana-ghost-256N-r4 6025280
+job: cabana-ghost-512N-r4 6025281
+job: cabana-ghost-1024N-r4 6025282
+job: cabana-ghost-1N-r5 6025283
+job: cabana-ghost-2N-r5 6025284
+job: cabana-ghost-4N-r5 6025285
+job: cabana-ghost-8N-r5 6025286
+job: cabana-ghost-16N-r5 6025287
+job: cabana-ghost-32N-r5 6025288
+job: cabana-ghost-64N-r5 6025289
+job: cabana-ghost-128N-r5 6025290
+job: cabana-ghost-256N-r5 6025291
+job: cabana-ghost-512N-r5 6025292
+job: cabana-ghost-1024N-r5 6025293
+
+=== 2026-11-29-512-r1.run-info.txt
+experiment: cabana-ghost
+preset: full
+system: frontier
+label: 2026-11-29-512-r1
+prefix: /lustre/orion/csc698/scratch/dschafer/st-project/frontier/rocm7.14-mpich9.1.0
+submitted: 2026-11-29T14:12:30-05:00 from login04
+scripts: stream-triggering-data /lustre/orion/scratch/dschafer/csc698/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks fd236c3c29e28cdc0bbce2e19f5c7a794702dc53 clean
+modules: libfabric/2.3.1 PrgEnv-cray/8.7.0 cpe/26.03 cce/21.0.4 cray-mpich/9.1.0 rocm/7.14.1 craype-accel-amd-gfx90a metis/5.1.0
+SD_NODE_LIST: 512
+SD_REPEATS: 1
+SD_JOB_MINUTES: 20
+SD_CHAIN: repeat
+CBG_PPN: 1 2 4 8
+CBG_SIZES: 16384 61440
+CBG_VARIANTS: cxi-db-coarse cxi-sb-coarse cxi-db-fine cxi-sb-fine mpi-sb-coarse
+CBG_ITERS: 1000
+CBG_PRINT_FREQ: 200
+CBG_WARMUP: 1
+SD_STEP_MINUTES: 
+job: cabana-ghost-512N-r1 6031833
+
+=== 2026-11-29-1024-r1.run-info.txt
+experiment: cabana-ghost
+preset: full
+system: frontier
+label: 2026-11-29-1024-r1
+prefix: /lustre/orion/csc698/scratch/dschafer/st-project/frontier/rocm7.14-mpich9.1.0
+submitted: 2026-11-29T14:22:46-05:00 from login04
+scripts: stream-triggering-data /lustre/orion/scratch/dschafer/csc698/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks 6a90dcfb85d12e9d53ebf83cb2177000658547ec clean
+modules: libfabric/2.3.1 PrgEnv-cray/8.7.0 cpe/26.03 cce/21.0.4 cray-mpich/9.1.0 rocm/7.14.1 craype-accel-amd-gfx90a metis/5.1.0
+SD_NODE_LIST: 1024
+SD_REPEATS: 1
+SD_REPEAT_FIRST: 1
+SD_JOB_MINUTES: 20
+SD_CHAIN: repeat
+CBG_PPN: 1 2 4 8
+CBG_SIZES: 16384 61440
+CBG_VARIANTS: cxi-db-coarse cxi-sb-coarse cxi-db-fine cxi-sb-fine mpi-sb-coarse
+CBG_ITERS: 1000
+CBG_PRINT_FREQ: 200
+CBG_WARMUP: 1
+SD_STEP_MINUTES: 
+job: cabana-ghost-1024N-r1 6032006
+
+=== 2026-11-29-512-1024-r2-5.run-info.txt
+experiment: cabana-ghost
+preset: full
+system: frontier
+label: 2026-11-29-512-1024-r2-5
+prefix: /lustre/orion/csc698/scratch/dschafer/st-project/frontier/rocm7.14-mpich9.1.0
+submitted: 2026-11-29T14:44:30-05:00 from login04
+scripts: stream-triggering-data /lustre/orion/scratch/dschafer/csc698/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks 6a90dcfb85d12e9d53ebf83cb2177000658547ec clean
+modules: libfabric/2.3.1 PrgEnv-cray/8.7.0 cpe/26.03 cce/21.0.4 cray-mpich/9.1.0 rocm/7.14.1 craype-accel-amd-gfx90a metis/5.1.0
+SD_NODE_LIST: 512 1024
+SD_REPEATS: 5
+SD_REPEAT_FIRST: 2
+SD_JOB_MINUTES: 20
+SD_CHAIN: all
+CBG_PPN: 1 2 4 8
+CBG_SIZES: 16384 61440
+CBG_VARIANTS: cxi-db-coarse cxi-sb-coarse cxi-db-fine cxi-sb-fine mpi-sb-coarse
+CBG_ITERS: 1000
+CBG_PRINT_FREQ: 200
+CBG_WARMUP: 1
+SD_STEP_MINUTES: 
+job: cabana-ghost-512N-r2 6032225
+job: cabana-ghost-1024N-r2 6032226
+job: cabana-ghost-512N-r3 6032227
+job: cabana-ghost-1024N-r3 6032228
+job: cabana-ghost-512N-r4 6032229
+job: cabana-ghost-1024N-r4 6032230
+job: cabana-ghost-512N-r5 6032231
+job: cabana-ghost-1024N-r5 6032232
