@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034 # settings: read by the scripts that source this file
 # ORNL Frontier: 4x MI250X (8 GCDs) per node, Slurm. Sourced by sd_load_system in common.sh.
 # Phase 7 (the Frontier port): modules pinned from the login-node probe; launch flags from the
-# meta repo's pre-flight job (knowledge/frontier/preflight-5994066). The compilers and link flags
+# meta repo's pre-flight job 5994066 (knowledge/frontier/README.md, "Launch"). The compilers and link flags
 # are the ones the old build-scripts/cabana-ghost.sh -T 2 used.
 
 SD_SYSTEM=frontier
@@ -110,7 +110,7 @@ sd_submit() {
     # --gpu-counters=0: OLCF's rocprofiler GPU-counter sampling daemon, on by default for jobs over
     # 500 nodes since 2026-08-25, hangs XNACK-enabled programs (HSA_XNACK=1, sd_system_env) in the
     # first HIP kernel or code-object load: known issue OLCFDEV-1890, Frontier user guide. It is
-    # what hung every 512/1024-node job in Phase 7 (meta repo knowledge/frontier/scale-hang.md).
+    # what hung every 512/1024-node job in Phase 7 (meta repo knowledge/findings/frontier-scale-hang.md).
     # Off for every size, so no run is profiled. SD_GPU_COUNTERS=1 requests it; =default leaves
     # OLCF's default.
     local args=(--parsable --nodes="$nodes" --exclusive --time="$minutes"
