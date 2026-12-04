@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Packing ping-pong latency and bandwidth: the paper's Fig. 5, from a PingPong CSV.
 
-    pingpong-analysis.py <csv> [--placement OFF-NODE|ON-NODE|both] [--with-mpi-rsend] [--out-dir DIR]
+    pingpong-analysis.py <csv> [--placement OFF-NODE|ON-NODE|both] [--with-mpi-rsend] [--with-raw] [--out-dir DIR]
 
 Each trial (one Run) measured one time per size and test; latency is that time over its
 iterations (a round trip), bandwidth bytes moved over time. Lines are the mean over trials with
 its 95% Student-t confidence interval, as the paper plots them. The paper's Fig. 5 is OFF-NODE
 (two nodes), with Cray MPICH Send against stream-triggered Send and Rsend; raw (no packing
-kernel) and no-credit runs are left out. Also prints the latency difference from Cray MPICH Send
+kernel) runs are left out unless --with-raw, and no-credit runs always. pingpong_st_raw is a
+simultaneous exchange (both ranks send at once), not a ping-pong: its time per iteration is about
+one-way, so its bandwidth reads about twice the link's. Also prints the latency difference from Cray MPICH Send
 per size, to set against the paper's "12-39% (Send) and 12-49% (Rsend) lower, 32 B to 512 KB".
 Replaces pingpong-analysis.py and pingpong-analysis2.py.
 """
@@ -26,11 +28,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sdcommon as sd  # noqa: E402
 
 CRAY = "Cray MPICH Send"
-SERIES = {("mpi", "sb"): (CRAY, "tab:green", "o"),
-          ("mpi", "db"): ("Cray MPICH Rsend", "tab:olive", "s"),
-          ("cxi-coarse", "sb"): ("Stream-Triggered Send", "tab:blue", "^"),
-          ("cxi-coarse", "db"): ("Stream-Triggered Rsend", "tab:orange", "v"),
-          ("ipc", "sb"): ("Direct HIP IPC", "tab:purple", "d")}
+SERIES = {("mpi", "sb"): (CRAY, "tab:green", "o", "-"),
+          ("mpi", "db"): ("Cray MPICH Rsend", "tab:olive", "s", "-"),
+          ("cxi-coarse", "sb"): ("Stream-Triggered Send", "tab:blue", "^", "-"),
+          ("cxi-coarse", "db"): ("Stream-Triggered Rsend", "tab:orange", "v", "-"),
+          ("ipc", "sb"): ("Direct HIP IPC", "tab:purple", "d", "-")}
+# --with-raw: no packing kernel. pingpong_st_raw exchanges simultaneously (see the docstring)
+RAW_SERIES = {("mpi", "raw"): ("Cray MPICH Send, no packing", "tab:green", "o", ":"),
+              ("cxi-coarse", "raw"): ("Stream-Triggered Rsend, no packing (simultaneous)", "tab:orange", "v", ":")}
 
 
 def fmt(b):
@@ -46,16 +51,16 @@ def summarize(df, metric):
     return out
 
 
-def plot(summary, metric, ylabel, placements, out, max_bytes=None):
+def plot(summary, series, metric, ylabel, placements, out, max_bytes=None):
     fig, axes = plt.subplots(1, len(placements), figsize=(7 * len(placements), 4.5), squeeze=False)
     for ax, placement in zip(axes[0], placements):
-        for label, color, marker in SERIES.values():
+        for label, color, marker, ls in series.values():
             s = summary[(summary.Label == label) & (summary.IPC == placement)].sort_values("Bytes")
             if max_bytes:
                 s = s[s.Bytes <= max_bytes]
             if s.empty:
                 continue
-            ax.plot(s.Bytes, s.Mean, color=color, marker=marker, ms=4, label=label)
+            ax.plot(s.Bytes, s.Mean, color=color, marker=marker, ms=4, ls=ls, label=label)
             ax.fill_between(s.Bytes, s.Mean - s.CI95, s.Mean + s.CI95, color=color, alpha=0.2, lw=0)
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
@@ -80,6 +85,8 @@ def main():
     parser.add_argument("csv")
     parser.add_argument("--placement", choices=["OFF-NODE", "ON-NODE", "both"], default="OFF-NODE")
     parser.add_argument("--with-mpi-rsend", action="store_true", help="also plot Cray MPICH Rsend")
+    parser.add_argument("--with-raw", action="store_true",
+                        help="also plot the no-packing runs (mpi_raw, st_raw; st_raw is a simultaneous exchange)")
     parser.add_argument("--max-latency-size", type=int, default=2**20,
                         help="largest message (bytes) on the latency plot (default 1 MiB)")
     parser.add_argument("--out-dir", type=Path, default=Path("figures/PingPong"))
@@ -90,10 +97,11 @@ def main():
     if "IPC" not in df:  # the SC-paper CSVs predate the column; those runs were all off-node
         sd.warn(f"{args.csv} has no IPC column: taking every row as OFF-NODE")
         df["IPC"] = "OFF-NODE"
-    df = df[[(b, s) in SERIES for b, s in zip(df.Backend, df.Buffering)]].copy()
+    series = {**SERIES, **(RAW_SERIES if args.with_raw else {})}
+    df = df[[(b, s) in series for b, s in zip(df.Backend, df.Buffering)]].copy()
     if not args.with_mpi_rsend:
         df = df[~((df.Backend == "mpi") & (df.Buffering == "db"))]
-    df["Label"] = [SERIES[(b, s)][0] for b, s in zip(df.Backend, df.Buffering)]
+    df["Label"] = [series[(b, s)][0] for b, s in zip(df.Backend, df.Buffering)]
     df["Bytes"] = df.Items * 4
     df["Latency"] = df.Time / df.Iters * 1e6
     df["Bandwidth"] = df.Iters * 2 * df.Bytes / df.Time / 2**30
@@ -103,9 +111,9 @@ def main():
     for gpu, gdf in df.groupby("GPU"):
         lat = summarize(gdf, "Latency")
         bw = summarize(gdf, "Bandwidth")
-        plot(lat, "Latency", "Round-trip latency (µs)", placements,
+        plot(lat, series, "Latency", "Round-trip latency (µs)", placements,
              args.out_dir / f"pingpong-latency-{gpu}-{stem}.png", args.max_latency_size)
-        plot(bw, "Bandwidth", "Bandwidth (GiB/s)", placements,
+        plot(bw, series, "Bandwidth", "Bandwidth (GiB/s)", placements,
              args.out_dir / f"pingpong-bandwidth-{gpu}-{stem}.png")
 
         for placement in placements:

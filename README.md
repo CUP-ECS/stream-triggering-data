@@ -25,6 +25,7 @@ checkouts. Everything here also works on its own.
 | `run-scripts/<experiment>-job.sh` | The batch job of each experiment |
 | `plot-scripts/<Exp>/out-to-csv.py` | Run directory to CSV |
 | `plot-scripts/<Exp>/*-analysis.py` | CSV to the paper's figures and tables. `PingPong/pingpong-compare.py` plots one set of runs against another |
+| `plot-scripts/paper-figures.py` | Ping-pong and CabanaGhost CSVs of several systems to side-by-side figures (`--help`). The ping-pong scripts plot the no-packing runs only with `--with-raw` (`pingpong_st_raw` is a simultaneous exchange, not a ping-pong) |
 | `data/<Exp>/<SYSTEM>/` | The CSVs, each with the build manifest and run info it came from |
 
 ## Build
