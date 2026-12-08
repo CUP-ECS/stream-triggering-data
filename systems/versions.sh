@@ -6,11 +6,10 @@
 # can move, and the build refuses a checkout whose HEAD isn't the pinned commit. They're cloned
 # under <prefix>/src, so each stack has its own copy.
 #
-# The stream-triggering repositories are NOT pinned here: they're working trees (the meta repo's
-# repos/*, or clones under -g). The ref below is only what a fresh clone checks out, and the build
+# The stream-triggering repositories are NOT pinned here: they're working trees (clones under
+# build.sh's -g). The ref below is only what a fresh clone checks out, and the build
 # warns when an existing checkout is on another branch. The manifest records the exact commit.
 
-# Third party (chosen 2026-11-09)
 SILO_URL=https://github.com/LLNL/Silo.git
 SILO_REF=4.12.1
 SILO_SHA=f05c5a8e6c22b784b7f5eb958d50218cae873d07

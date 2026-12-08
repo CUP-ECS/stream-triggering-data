@@ -6,16 +6,12 @@ only holds what new runs need. Older scripts and data (the SC and CLUSTER submis
 in git history: `git log --diff-filter=D --name-only` lists what was removed, and
 `git show a5ac4fd:<path>` brings back a file as it was before the 2026 clean-up.
 
-Runs are normally driven from the ST-project-testing meta repository (`scripts/build.sh`,
-`scripts/run.sh` and `scripts/collect.sh`), which calls everything below with its own `repos/`
-checkouts. Everything here also works on its own.
-
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `systems/<system>.modules` | The software stack: one module list per system, loaded for every build and every job |
-| `systems/<system>.sh` | Per-system settings (GPU architecture, compilers, libfabric, scheduler, install prefix) and the launch and submit functions. Tuolumne is tested. Frontier is a draft until Phase 7 (the Frontier port) |
+| `systems/<system>.sh` | Per-system settings (GPU architecture, compilers, libfabric, scheduler, install prefix) and the launch and submit functions, for Tuolumne and Frontier |
 | `systems/versions.sh` | Pinned third-party sources (Silo, Kokkos, aws-ofi-nccl) and where the ST repositories come from |
 | `systems/common.sh` | Helpers shared by everything above (cloning, logging, manifests, dry runs) |
 | `systems/metis-spack.yaml` | METIS for aCG on Tuolumne, through Spack (install steps in its header). Frontier uses its `metis` module |
@@ -49,8 +45,7 @@ python3 plot-scripts/CabanaGhost/out-to-csv.py outputs/CabanaGhost/TUOLUMNE/<lab
 python3 plot-scripts/CabanaGhost/scaling-analysis.py data/CabanaGhost/TUOLUMNE/<label>.csv --out-dir figures/
 ```
 `outputs/` and `*.png` are gitignored. Commit the CSV together with the run's `manifest.txt` and
-`run-info.txt`, renamed to `<label>.manifest.txt` and `<label>.run-info.txt` (the meta repo's
-`scripts/collect.sh` does this), so every CSV can be traced to the commits and modules it was built
+`run-info.txt`, renamed to `<label>.manifest.txt` and `<label>.run-info.txt`, so every CSV can be traced to the commits and modules it was built
 from. The parsers need only python3's standard library, so they can run on the cluster. The
 analysis scripts need `plot-scripts/python-requirements.txt`.
 
@@ -71,7 +66,7 @@ are never overwritten.
 
 Backends: PingPong `cxi-coarse`, `cxi-fine`, `cxi-coarse-no-credit`, `mpi`, `ipc` (raw runs have
 Buffering `raw`). CabanaGhost `cxi` or `mpi`, with Buffering `sb` (Send) or `db` (Rsend) and Memory
-`coarse` or `fine`; also `mpi_nosdma` (Cray MPICH with `HSA_ENABLE_SDMA=0`, diagnostic only). aCG `mpi`, `mpi-no-ipc` (Cray MPICH with GPU IPC and the eager protocol off),
+`coarse` or `fine`. aCG `mpi`, `mpi-no-ipc` (Cray MPICH with GPU IPC and the eager protocol off),
 `st` and `rccl`.
 
 ## Which data is current
@@ -92,9 +87,7 @@ replaces (`2026-11-26-sweep64`, `2026-11-28-sweep64`) are at commit `675543f`. S
 | aCG | Tuolumne | `2026-11-28-full` | 1200/1200 runs; `rccl` with the aCG mask fix and LC's fast-env settings |
 | CabanaGhost | Frontier | `2026-11-29-full` | 1-1024 nodes, 5 repeats, coarse and fine: 2199 runs. Merged from four batches (1-256 nodes ran 11-28; 512/1024 needed `--gpu-counters=0`, OLCF known issue OLCFDEV-1890); one 2.7× outlier run removed (30 GB Rsend, 1024 nodes × 8, repeat 3, so that point has 4 runs). Details in `2026-11-29-full.run-info.txt` |
 | PingPong | Frontier | `2026-11-27-full-ipc` | 5 trials, 4 B–1 GiB; every test of the earlier Frontier batches plus `ipc` (direct HIP IPC, on-node reference). Same ST build as CabanaGhost `2026-11-29-full` (`493e70b`) |
-| PingPong | Frontier | `2026-11-30-credit-off` | 3 trials, off-node, 4 B–128 KiB: ST Send with `MPIA_ST_DISABLE_CREDIT=1` (`cxi-coarse-no-credit`), with normal Send and Rsend from the same jobs as the control. Shows CREDIT is ST Send's whole gap over Rsend (meta repo `knowledge/frontier/README.md`) |
-
-Background for the CabanaGhost timing change: the meta repo's `knowledge/findings/cabanaghost-results.md`.
+| PingPong | Frontier | `2026-11-30-credit-off` | 3 trials, off-node, 4 B–128 KiB: ST Send with `MPIA_ST_DISABLE_CREDIT=1` (`cxi-coarse-no-credit`), with normal Send and Rsend from the same jobs as the control. Shows CREDIT is ST Send's whole gap over Rsend |
 
 ## How the tables are computed
 

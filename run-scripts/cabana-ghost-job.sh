@@ -8,8 +8,6 @@
 #   cxi-sb-coarse  ST standard sends (MPI_ADVANCE_DOUBLE_BUFFERING=0)
 #   cxi-*-fine     the same with fine-grained memory (MPI_ADVANCE_FINEGRAIN_MEMORY=1)
 #   mpi-sb-coarse  Cray MPICH, GPU-aware (MPICH_GPU_SUPPORT_ENABLED=1)
-#   mpi_nosdma-sb-coarse  the same with HSA_ENABLE_SDMA=0 (GPU copies by kernels, not the SDMA
-#                  engines); not in any preset: add it with CBG_VARIANTS
 # CBG_WARMUP=1 (the presets' default) runs gol -w: two untimed halo exchanges and a barrier before
 # the timed solve, and a barrier after it, so one-time communication costs (Cray MPICH's first GPU
 # IPC copy sets up an SDMA queue: ~0.1 s per run) stay out of the solve time. Needs CabanaGhost
@@ -33,9 +31,8 @@ if [ "${CBG_WARMUP:-1}" = 1 ]; then
         || sd_die "CBG_WARMUP=1 but $GOL has no -w: rebuild CabanaGhost (dc029f9 or later), or set CBG_WARMUP=0"
 fi
 
-# A hung run costs minutes, not the job: the longest run (1 GPU, 30 GB) takes under 2 minutes.
-# Frontier 2026-11-28-full: without a step limit, a run that never started at 512 and 1024 nodes
-# held every 512- and 1024-node job to its 45-minute limit.
+# A time limit per run, so one hung run doesn't use up the whole job (the longest run, 1 GPU and
+# 30 GB, takes under 2 minutes)
 export SD_STEP_MINUTES="${SD_STEP_MINUTES:-5}"
 
 sd_run_header "$OUT" "$NODES"
@@ -62,11 +59,10 @@ run_variant() {
                 *) sd_warn "bad memory type in '$variant'"; return ;;
             esac
             ;;
-        mpi|mpi_nosdma)
-            [ "$buffering-$memory" = "sb-coarse" ] || { sd_warn "Cray MPICH runs only as $backend-sb-coarse, not '$variant'"; return; }
+        mpi)
+            [ "$buffering-$memory" = "sb-coarse" ] || { sd_warn "Cray MPICH runs only as mpi-sb-coarse, not '$variant'"; return; }
             comm=mpi
             env+=(MPICH_GPU_SUPPORT_ENABLED=1)
-            [ "$backend" = mpi_nosdma ] && env+=(HSA_ENABLE_SDMA=0)
             ;;
         *)
             sd_warn "unknown variant '$variant'"

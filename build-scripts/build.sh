@@ -7,10 +7,6 @@
 #   silo kokkos st cabana cabanaghost   CabanaGhost and its dependencies
 #   ofi-nccl                            aws-ofi-nccl, for aCG's rccl backend (optional, opt-in)
 #   acg                                 aCG's acg-hip and mtxpartition (needs METIS, see below)
-#   acg-g                               acg-hip again, as acg does it plus -g on the host code, as
-#                                       <prefix>/acg/bin/acg-hip-g (opt-in): the same machine code
-#                                       with debug information, for backtraces from core files.
-#                                       acg-job.sh runs it with the +g modifier
 #   pingpong                            stream-triggering's packing ping-pong benchmarks
 #
 # Where things go (<prefix> defaults to <SD_PREFIX_ROOT>/<SD_STACK_TAG> from systems/<system>.sh):
@@ -22,7 +18,7 @@
 #                              modules, compilers, options). Run scripts record its path.
 #
 # Our own repositories (stream-triggering, Cabana, CabanaGhost, aCG) are built in place from
-# <git-dir>/<name> (default $HOME/git; the meta repo passes its repos/). A missing one is cloned at
+# <git-dir>/<name> (default $HOME/git). A missing one is cloned at
 # the ref in systems/versions.sh; an existing one is used as it is, never checked out or reset.
 #
 # METIS: aCG needs METIS_DIR (default <prefix>/metis). On Tuolumne install it there with Spack
@@ -38,7 +34,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 source "${SCRIPT_DIR}/../systems/common.sh"
 
-ALL_COMPONENTS=(silo kokkos st cabana cabanaghost ofi-nccl acg acg-g pingpong)
+ALL_COMPONENTS=(silo kokkos st cabana cabanaghost ofi-nccl acg pingpong)
 DEFAULT_COMPONENTS=(silo kokkos st cabana cabanaghost acg pingpong)
 
 usage() {
@@ -148,7 +144,7 @@ ST_PREFIX="${PREFIX}/stream-triggering"
 # compile HIP code as CXX. Left alone, CMake picks ROCm's bare clang++ for HIP. With an MPI
 # wrapper as SD_CXX (Tuolumne's mpiamdclang++), FindMPI then gives MPI::MPI_CXX no include
 # directory (the wrapper's -I counts as the compiler's implicit include, so FindMPI drops it),
-# and every .hip file that includes mpi.h fails (Tuolumne, 2026-11-09). Compiling HIP through
+# and every .hip file that includes mpi.h fails. Compiling HIP through
 # the same wrapper fixes that, as ST's tests/compile.py does (mpiamdclang++ -x hip).
 HIP_COMPILER="${SD_HIP_COMPILER:-$SD_CXX}"
 
@@ -225,16 +221,16 @@ build_ofi_nccl() {
     local fabric="${SD_LIBFABRIC_DIR%/lib64}"
     # MPI only builds aws-ofi-nccl's functional tests, and a ROCm build turns the tests off anyway
     # (v1.22.0 configure.ac), so it isn't needed. Tuolumne's cray-mpich module doesn't set
-    # MPICH_DIR (the 2026-11-09 build stopped on that); Frontier's does, so pass it when it's there.
-    # --disable-werror: configure adds -Werror whenever the source has a .git directory (our pinned
-    # clone does; a release tarball wouldn't), and its -Wshadow then fails on ROCm 7.14's own
-    # hip/amd_detail/amd_hip_vector_types.h (Tuolumne 2026-11-09). The warnings stay on.
+    # MPICH_DIR; Frontier's does, so pass it when it's there.
+    # --disable-werror: configure adds -Werror whenever the source has a .git directory (the pinned
+    # clone under <prefix>/src does; a release tarball wouldn't), and its -Wshadow then fails on
+    # ROCm 7.14's own hip/amd_detail/amd_hip_vector_types.h (Tuolumne). The warnings stay on.
     local opts=(--prefix="${PREFIX}/ofi-nccl" --with-rocm="${ROCM_PATH:-}" --disable-tests
                 --disable-werror)
     # Only a non-system libfabric (Frontier's /opt/cray/libfabric/<ver>). --with-libfabric=/usr adds
     # "-isystem /usr/include", which puts /usr/include ahead of libstdc++'s headers and breaks its
     # #include_next <stdlib.h> in the C++ probe for hip/hip_runtime_api.h ("NCCL OFI Plugin requires
-    # either CUDA, ROCm, or Neuron runtime", Tuolumne 2026-11-09). configure finds /usr by itself.
+    # either CUDA, ROCm, or Neuron runtime", Tuolumne). configure finds /usr by itself.
     case "$fabric" in
         ""|/usr) ;;
         *) opts+=(--with-libfabric="$fabric") ;;
@@ -276,33 +272,6 @@ build_acg() {
         sd_warn "aCG didn't find RCCL: its rccl backend is disabled"
     fi
     write_manifest acg aCG "$src" "${opts[@]}" "(mtxpartition: ${common[*]})"
-}
-
-# acg-hip as build_acg makes it, plus -g on the C and C++ code. clang's code generation doesn't depend
-# on -g, so the program behaves (and lays out memory) as acg-hip does; the debug information only
-# lets gdb name functions, lines and variables in a core file. Same build type and options as acg.
-# DWARF 4: Tuolumne's gdb (8.2) can't read the DWARF 5 that ROCm 7.14's clang writes by default
-# ("Cannot handle DW_FORM_strx1").
-build_acg_g() {
-    local src
-    src="$(repo_dir "$ACG_REPO")"
-    local metis="${METIS_DIR:-${PREFIX}/metis}"
-    [ -d "$metis" ] || sd_dry || sd_die "no METIS at $metis (see build_acg)"
-    local opts=(-DCMAKE_C_COMPILER="$SD_CC" -DCMAKE_CXX_COMPILER="$SD_CXX" -DMETIS_DIR="$metis")
-    [ -n "${SD_EXE_LINK_FLAGS// /}" ] && opts+=(-DCMAKE_EXE_LINKER_FLAGS="$SD_EXE_LINK_FLAGS")
-    opts+=(-DCMAKE_HIP_COMPILER="$HIP_COMPILER" -DCMAKE_HIP_ARCHITECTURES="$SD_GPU_ARCH"
-           -DCMAKE_PREFIX_PATH="${ST_PREFIX};${ROCM_PATH:-/opt/rocm}"
-           -DACG_REQUIRE_STREAM_TRIGGERING=ON
-           -DCMAKE_C_FLAGS=-gdwarf-4 -DCMAKE_CXX_FLAGS=-gdwarf-4)
-    local bld log
-    bld="$(fresh_build acg-hip-g)"
-    log="${bld}.log"
-    sd_log "building aCG's hip with debug information ($src/hip)"
-    sd_step "$log" cmake -S "$src/hip" -B "$bld" -DCMAKE_BUILD_TYPE="$MODE" "${opts[@]}"
-    sd_step "$log" cmake --build "$bld" -j "$JOBS"
-    sd_run mkdir -p "${PREFIX}/acg/bin"
-    sd_run cp "${bld}/acg-hip" "${PREFIX}/acg/bin/acg-hip-g"
-    write_manifest acg-g aCG "$src" "${opts[@]}"
 }
 
 # ST's tests/compile.py, run once per benchmark from a scratch directory (it writes

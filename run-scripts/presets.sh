@@ -48,9 +48,8 @@ sd_preset() {
         # Sizes: -n 61440 is the 30 GB problem, -n 16384 the 2 GB one. Fig. 9 (by halo edge
         # length) is computed from the same runs (1-2 GPUs per node), so it needs no sweep of
         # its own. Variants: <cxi|mpi>-<sb|db>-<coarse|fine>; cxi = ST (Send sb, Rsend db).
-        # mpi_nosdma-sb-coarse (Cray MPICH with HSA_ENABLE_SDMA=0) is in no preset; add it with
-        # CBG_VARIANTS. CBG_WARMUP=1 (default) runs gol -w, keeping one-time communication costs out
-        # of the solve time (cabana-ghost-job.sh); CBG_WARMUP=0 times it as the paper era did.
+        # CBG_WARMUP=1 (default) runs gol -w, keeping one-time communication costs out of the
+        # solve time (cabana-ghost-job.sh); CBG_WARMUP=0 times it as the paper era did.
         tuolumne:cabana-ghost:full)
             SD_NODE_LIST="${SD_NODE_LIST:-1 2 4 8 16 32 64 128 256}"
             SD_REPEATS="${SD_REPEATS:-5}"
@@ -140,6 +139,6 @@ sd_preset_vars() {
     case "$1" in
         pingpong) echo "PP_START_EXP PP_END_EXP PP_EXPS PP_ITER_DIVISOR PP_TESTS" ;;
         cabana-ghost) echo "CBG_PPN CBG_SIZES CBG_VARIANTS CBG_ITERS CBG_PRINT_FREQ CBG_WARMUP SD_STEP_MINUTES" ;;
-        acg) echo "ACG_PPN ACG_MATRICES ACG_BACKENDS ACG_MATRIX_DIR ACG_PARTITION_DIR ACG_TRIALS ACG_MAX_ITERATIONS SD_LAUNCH_ARGS SD_STEP_MINUTES ACG_CORE_DIR ACG_HANG_SECONDS" ;;
+        acg) echo "ACG_PPN ACG_MATRICES ACG_BACKENDS ACG_MATRIX_DIR ACG_PARTITION_DIR ACG_TRIALS ACG_MAX_ITERATIONS SD_LAUNCH_ARGS SD_STEP_MINUTES" ;;
     esac
 }

@@ -1,9 +1,8 @@
 #!/bin/bash
 # shellcheck disable=SC2034 # settings: read by the scripts that source this file
 # ORNL Frontier: 4x MI250X (8 GCDs) per node, Slurm. Sourced by sd_load_system in common.sh.
-# Phase 7 (the Frontier port): modules pinned from the login-node probe; launch flags from the
-# meta repo's pre-flight job 5994066 (knowledge/frontier/README.md, "Launch"). The compilers and link flags
-# are the ones the old build-scripts/cabana-ghost.sh -T 2 used.
+# Modules in frontier.modules; launch flags measured on Frontier (sd_launch). The compilers and
+# link flags are the ones the old build-scripts/cabana-ghost.sh -T 2 used.
 
 SD_SYSTEM=frontier
 SD_SYSTEM_LABEL=FRONTIER
@@ -13,7 +12,7 @@ SD_KOKKOS_ARCH=AMD_GFX90A
 SD_GPUS_PER_NODE=8
 
 SD_STACK_TAG="${SD_STACK_TAG:-rocm7.14-mpich9.1.0}"
-# On Orion, not $HOME: home is writable from compute nodes (pre-flight 5994066), but it's NFS with
+# On Orion, not $HOME: home is writable from compute nodes, but it's NFS with
 # a 50 GB quota, and Lustre serves 1024-node launches better. Member work is purged after 90 days
 # unused.
 SD_PREFIX_ROOT="${SD_PREFIX_ROOT:-${MEMBERWORK:-${HOME}}/csc698/st-project/frontier}"
@@ -36,13 +35,13 @@ sd_system_env() {
     # (sd_submit; OLCFDEV-1890).
     export HSA_XNACK=1
     # aCG's METIS comes from the metis module (frontier.modules), not <prefix>/metis: it exports
-    # OLCF_METIS_ROOT (probe, 2026-11-25). An explicit METIS_DIR wins.
+    # OLCF_METIS_ROOT. An explicit METIS_DIR wins.
     if [ -z "${METIS_DIR:-}" ] && [ -n "${OLCF_METIS_ROOT:-}" ]; then
         export METIS_DIR="$OLCF_METIS_ROOT"
     fi
     export LD_LIBRARY_PATH="${CRAY_LD_LIBRARY_PATH:+${CRAY_LD_LIBRARY_PATH}:}${LD_LIBRARY_PATH:-}"
     # Cray MPICH's NIC: the one on the rank's NUMA node, which --gpu-bind=closest makes its GPU's
-    # NIC too, the NIC ST picks (pre-flight 5994066). That is already Frontier's default ("NIC
+    # NIC too, the NIC ST picks. That is already Frontier's default ("NIC
     # Mapping", OLCF Frontier user guide); set explicitly so runs don't depend on it.
     # SD_MPICH_NIC_POLICY=default leaves Cray MPICH's own default.
     if [ "${SD_MPICH_NIC_POLICY:-NUMA}" = default ]; then
@@ -53,9 +52,8 @@ sd_system_env() {
     # OLCF's GPU-aware Cray MPICH settings ("GPU-Aware MPI", OLCF Frontier user guide): the HSA
     # IPC signal cache (Cray MPICH 9.1.0 on, "optional, but recommended") and AMD's legacy IPC mode
     # (the dma-buf mode "is not natively supported by Cray MPICH"). Without them Cray MPICH
-    # segfaults on-node at 1-4 KiB GPU messages, with or without GPU binding (diag 5996013; aCG mpi
-    # at 8 ranks per node too); with them 8 KiB is 41.5 us instead of 52. SD_OLCF_IPC_ENV=0 leaves
-    # both unset (every Frontier run before diag 5996013 had them unset).
+    # segfaults on-node at 1-4 KiB GPU messages, with or without GPU binding (aCG mpi at 8 ranks
+    # per node too); with them 8 KiB is 41.5 us instead of 52. SD_OLCF_IPC_ENV=0 leaves both unset.
     if [ "${SD_OLCF_IPC_ENV:-1}" = 1 ]; then
         export GTL_ENABLE_HSA_IPC_SIGNAL_CACHE=1 HSA_ENABLE_IPC_MODE_LEGACY=1
     else
@@ -74,7 +72,7 @@ sd_hostnames() {
 }
 
 # sd_launch <nodes> <ppn> <outfile> <st: 0|1> <command...>
-# Placement (pre-flight 5994066): one CCD's 7 cores and the closest GCD per rank, so each rank's
+# Placement: one CCD's 7 cores and the closest GCD per rank, so each rank's
 # CPU, GPU and NIC share a NUMA node. Without --gpus-per-task every rank sees all 8 GCDs, and ST
 # (no hipSetDevice) puts them all on GCD 0 and cxi0. SD_CPUS_PER_TASK changes -c;
 # SD_GPU_BIND=none drops the GPU binding (the paper-era launch, with SD_CPUS_PER_TASK=1).
@@ -109,8 +107,8 @@ sd_submit() {
     done
     # --gpu-counters=0: OLCF's rocprofiler GPU-counter sampling daemon, on by default for jobs over
     # 500 nodes since 2026-08-25, hangs XNACK-enabled programs (HSA_XNACK=1, sd_system_env) in the
-    # first HIP kernel or code-object load: known issue OLCFDEV-1890, Frontier user guide. It is
-    # what hung every 512/1024-node job in Phase 7 (meta repo knowledge/findings/frontier-scale-hang.md).
+    # first HIP kernel or code-object load: known issue OLCFDEV-1890, Frontier user guide. Without
+    # this, every 512- and 1024-node job hung.
     # Off for every size, so no run is profiled. SD_GPU_COUNTERS=1 requests it; =default leaves
     # OLCF's default.
     local args=(--parsable --nodes="$nodes" --exclusive --time="$minutes"

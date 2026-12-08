@@ -11,9 +11,9 @@ table's "±" is the 95% Student-t confidence interval of the mean (the paper pri
 deviation; table3.csv has both). Percent improvement compares each run's speedup with the mean Cray
 MPICH speedup on the same nodes and ranks.
 
-Fine-grained memory (decided 2026-11-09): check once whether it differs from coarse
-(--memory-check), then pool the two (--pool-memory), as the paper's Frontier rows of Table III did.
-By default fine-grained runs are left out; --with-fine plots them as their own lines.
+Fine-grained memory: by default fine-grained runs are left out; --with-fine plots them as their own
+lines. --memory-check compares fine with coarse; --pool-memory pools the two, as the paper's Frontier
+rows of Table III did. (Frontier's current data is not pooled: fine is slower in most configurations.)
 
 Writes PNGs and table3.csv to --out-dir, and prints the single-GPU baselines and Table III.
 """
@@ -33,12 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sdcommon as sd  # noqa: E402
 
 CRAY = "Cray MPICH Send"
-CRAY_NOSDMA = "Cray MPICH Send (SDMA off)"
-LABELS = {("mpi", "sb"): CRAY, ("cxi", "db"): "Stream-Triggered Rsend", ("cxi", "sb"): "Stream-Triggered Send",
-          ("mpi_nosdma", "sb"): CRAY_NOSDMA}
+LABELS = {("mpi", "sb"): CRAY, ("cxi", "db"): "Stream-Triggered Rsend", ("cxi", "sb"): "Stream-Triggered Send"}
 PALETTE = {CRAY: "tab:green", "Stream-Triggered Rsend": "tab:orange", "Stream-Triggered Send": "tab:blue",
-           "Stream-Triggered Rsend (fine)": "tab:red", "Stream-Triggered Send (fine)": "tab:purple",
-           CRAY_NOSDMA: "tab:olive"}
+           "Stream-Triggered Rsend (fine)": "tab:red", "Stream-Triggered Send (fine)": "tab:purple"}
 PROBLEM = ["System", "Problem Size (GB)"]
 
 
