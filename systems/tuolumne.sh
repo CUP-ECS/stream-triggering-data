@@ -36,6 +36,8 @@ sd_system_env() {
     # Cray MPICH's own libraries first: otherwise the loader can take the default MPICH's GTL
     # from /opt/cray/pe/lib64, which links ROCm 6's HIP (Resonance, Tuolumne 2026-09-29).
     export LD_LIBRARY_PATH="${CRAY_LD_LIBRARY_PATH:+${CRAY_LD_LIBRARY_PATH}:}${LD_LIBRARY_PATH:-}"
+    # Prevents environment corruption from a Cray MPICH bug: MPI_Init sets this itself if it's unset
+    export FI_PROVIDER=cxi
     if [ -z "${ROCM_PATH:-}" ] && command -v hipconfig &> /dev/null; then
         ROCM_PATH="$(hipconfig --rocmpath)"
         export ROCM_PATH
