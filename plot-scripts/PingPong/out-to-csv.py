@@ -6,7 +6,7 @@
 Reads run-scripts/pingpong-job.sh output, and the older output of stream-triggering's
 tests/benchmark/bandwidth_script.sh. Columns: GPU,Backend,Buffering,IPC,Iters,Items,Time,Run
 (Time is seconds for all Iters round trips of Items ints; Run is the file name without its
-leading system name). Runs that failed or never finished are reported and left out.
+leading system name). Runs that failed or printed no time are reported and left out.
 """
 
 import argparse

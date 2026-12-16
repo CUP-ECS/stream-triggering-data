@@ -63,8 +63,16 @@ if ! sd_dry; then
     ldd "$ACG" 2>&1 | grep -Ei 'omp|mpi|fabric|cray|cce|rccl|amdhip' | sed 's/^[[:space:]]*/# ldd: /' >> "$OUT" || true
     # The environment a rank starts with, for the variables that steer OpenMP, RCCL, libfabric and
     # HIP (LC's StdEnv sets FI_MR_CACHE_MONITOR, for example). Backends add their own on top.
-    flux run -N1 -n1 env 2>&1 | grep -E '^(OMP_|KMP_|NCCL_|RCCL_|FI_|HSA_|MPICH_)' | sort \
-        | sed 's/^/# rank env: /' >> "$OUT" || true
+    # Launched with sd_launch (either scheduler), without SD_LAUNCH_ARGS (no profiler around env).
+    rank_env="${OUT}.env.$$"
+    SD_LAUNCH_ARGS="" sd_launch 1 1 "$rank_env" 0 env > /dev/null 2>&1 || true
+    if [ -s "$rank_env" ]; then
+        grep -E '^(OMP_|KMP_|NCCL_|RCCL_|FI_|HSA_|MPICH_)' "$rank_env" | sort \
+            | sed 's/^/# rank env: /' >> "$OUT" || true
+    else
+        echo "# rank env: launching env on one rank failed" >> "$OUT"
+    fi
+    rm -f "$rank_env"
 fi
 
 # Make <file> with mtxpartition unless it exists. Written to a temporary name and moved into

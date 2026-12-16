@@ -61,9 +61,9 @@ sd_preset() {
             SD_REPEATS="${SD_REPEATS:-5}"
             SD_JOB_MINUTES="${SD_JOB_MINUTES:-45}"   # five variants, not three
             CBG_PPN="${CBG_PPN:-1 2 4 8}"
-            # Fine-grained memory too, as the paper's Frontier runs had: check it once against
-            # coarse (CabanaGhost/scaling-analysis.py --memory-check), then pool (--pool-memory) or
-            # drop it from later runs with CBG_VARIANTS
+            # Fine-grained memory too, as the paper's Frontier runs had. It's compared with coarse
+            # by CabanaGhost/scaling-analysis.py --memory-check and plotted as its own variant
+            # (--with-fine), not pooled with coarse; CBG_VARIANTS drops it from a run
             CBG_VARIANTS="${CBG_VARIANTS:-cxi-db-coarse cxi-sb-coarse cxi-db-fine cxi-sb-fine mpi-sb-coarse}"
             ;;&
         *:cabana-ghost:full)
@@ -87,8 +87,8 @@ sd_preset() {
 
         # --- aCG CG solver strong scaling (Figs. 8, 10, 11; Table IV; the paper ran Tuolumne) -
         # Backends: mpi, st, rccl, and mpi-no-ipc (Cray MPICH with GPU IPC and the eager
-        # protocol off: the Fig. 11 ablation). acg-job.sh also has diagnostic mpi-* backends, in no
-        # preset. ACG_TRIALS: runs per configuration per allocation; ACG_MAX_ITERATIONS: solver cap.
+        # protocol off: the Fig. 11 ablation). ACG_TRIALS: runs per configuration per allocation;
+        # ACG_MAX_ITERATIONS: solver cap.
         *:acg:full)
             SD_NODE_LIST="${SD_NODE_LIST:-1 2 4 8 16}"
             SD_REPEATS="${SD_REPEATS:-5}"
@@ -105,7 +105,7 @@ sd_preset() {
             ACG_MATRICES="${ACG_MATRICES:-Serena}"
             ACG_BACKENDS="${ACG_BACKENDS:-mpi st rccl}"
             ;;&
-        *:acg:*)
+        *:acg:full|*:acg:smoke)
             ACG_TRIALS="${ACG_TRIALS:-1}"
             ACG_MAX_ITERATIONS="${ACG_MAX_ITERATIONS:-100000}"
             local acg_dir

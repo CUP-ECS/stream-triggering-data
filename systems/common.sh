@@ -88,7 +88,8 @@ sd_default_prefix() {
 #   sd_clone <dir> <url> <ref> [sha]
 # With a sha (third-party pins), an existing checkout must be at exactly that commit
 # (SD_ALLOW_UNPINNED=1 downgrades that to a warning). Without one (our own repositories), an
-# existing checkout is used as it is, with a warning when it isn't on <ref>.
+# existing checkout is used as it is, with a warning when it isn't on <ref>: at the tag's commit
+# for a tag, on the branch for a branch.
 sd_clone() {
     local dir="$1" url="$2" ref="$3" sha="${4:-}"
     if [ ! -d "$dir/.git" ] && [ ! -f "$dir/.git" ]; then
@@ -98,7 +99,7 @@ sd_clone() {
         sd_dry && return 0
     fi
     sd_dry && [ ! -d "$dir" ] && return 0
-    local head branch
+    local head branch tag
     head="$(git -C "$dir" rev-parse HEAD)"
     if [ -n "$sha" ]; then
         if [ "$head" != "$sha" ]; then
@@ -107,6 +108,10 @@ sd_clone() {
             else
                 sd_die "$dir is at $head, not the pinned $ref ($sha). Remove it to re-clone, or set SD_ALLOW_UNPINNED=1"
             fi
+        fi
+    elif tag="$(git -C "$dir" rev-parse -q --verify "refs/tags/${ref}^{commit}")"; then
+        if [ "$head" != "$tag" ]; then
+            sd_warn "$dir is at $head, not tag '$ref' ($tag)"
         fi
     else
         branch="$(git -C "$dir" branch --show-current)"

@@ -40,6 +40,10 @@ sd_system_env() {
         export METIS_DIR="$OLCF_METIS_ROOT"
     fi
     export LD_LIBRARY_PATH="${CRAY_LD_LIBRARY_PATH:+${CRAY_LD_LIBRARY_PATH}:}${LD_LIBRARY_PATH:-}"
+    # Cray MPICH 9.1.0's MPI_Init putenvs a stack buffer when FI_PROVIDER is unset, corrupting the
+    # environment (aCG's setup crash; fixed in 9.2.2). Reproduced on Frontier too, as on Tuolumne,
+    # but no Frontier job has run with this set.
+    export FI_PROVIDER=cxi
     # Cray MPICH's NIC: the one on the rank's NUMA node, which --gpu-bind=closest makes its GPU's
     # NIC too, the NIC ST picks. That is already Frontier's default ("NIC
     # Mapping", OLCF Frontier user guide); set explicitly so runs don't depend on it.

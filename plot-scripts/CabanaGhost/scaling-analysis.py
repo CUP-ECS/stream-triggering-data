@@ -2,7 +2,7 @@
 """CabanaGhost strong scaling: the paper's Figs. 6, 7 and 9 and Table III, from CabanaGhost CSVs.
 
     scaling-analysis.py <csv...> [--out-dir DIR] [--base-stat min|mean] [--edge-ppn 1,2]
-                        [--with-fine | --pool-memory | --memory-check]
+                        [--with-fine | --memory-check]
 
 Takes any number of CSVs from CabanaGhost/out-to-csv.py, from one system or several. Speedup is
 against the single-GPU Cray MPICH solve time of the same system and problem size: its minimum by
@@ -12,8 +12,8 @@ deviation; table3.csv has both). Percent improvement compares each run's speedup
 MPICH speedup on the same nodes and ranks.
 
 Fine-grained memory: by default fine-grained runs are left out; --with-fine plots them as their own
-lines. --memory-check compares fine with coarse; --pool-memory pools the two, as the paper's Frontier
-rows of Table III did. (Frontier's current data is not pooled: fine is slower in most configurations.)
+lines. --memory-check compares fine with coarse. The paper's Frontier rows of Table III pooled the two;
+the current data isn't pooled, since fine is slower than coarse in most configurations.
 
 Writes PNGs and table3.csv to --out-dir, and prints the single-GPU baselines and Table III.
 """
@@ -39,11 +39,11 @@ PALETTE = {CRAY: "tab:green", "Stream-Triggered Rsend": "tab:orange", "Stream-Tr
 PROBLEM = ["System", "Problem Size (GB)"]
 
 
-def load(paths, with_fine, pool_memory):
+def load(paths, with_fine):
     df = pd.concat((pd.read_csv(p) for p in paths), ignore_index=True)
-    if not (with_fine or pool_memory):
+    if not with_fine:
         df = df[df.Memory == "coarse"]
-    df["Label"] = [LABELS[(b, s)] + (" (fine)" if m == "fine" and not pool_memory else "")
+    df["Label"] = [LABELS[(b, s)] + (" (fine)" if m == "fine" else "")
                    for b, s, m in zip(df.Backend, df.Buffering, df.Memory)]
     df["System"] = df.System.str.capitalize()
     df["Problem Size (GB)"] = (df.Size ** 2 * 8 / 1e9).round().astype(int)
@@ -107,21 +107,25 @@ def lineplot(data, x, y, out, title, hue="Label", style="Problem Size (GB)", log
     sd.log(f"wrote {out}")
 
 
-def speedup_by_ppn(data, out, title):
-    """Speedup by total ranks, one panel per GPUs-per-node count, log-log with ideal scaling: the
-    old scripts' "Speedup-Ranks-GPUs per Node-log-<System>" figure."""
+def by_ppn(data, y, out, title):
+    """Speedup (log-log) or Parallel Efficiency by total ranks, one panel per GPUs-per-node count,
+    with ideal scaling: the old scripts' "Speedup-Ranks-GPUs per Node-log-<System>" figure, and its
+    efficiency counterpart."""
     if data.empty:
         sd.warn(f"no data for {out.name}")
         return
     order = [label for label in PALETTE if label in set(data.Label)]
-    grid = sbn.relplot(data=data, kind="line", x="Ranks", y="Speedup", col="GPUs per Node",
+    grid = sbn.relplot(data=data, kind="line", x="Ranks", y=y, col="GPUs per Node",
                        hue="Label", hue_order=order, palette=PALETTE, style="Problem Size (GB)",
                        markers=True, errorbar=("ci", 95), height=3.5, aspect=1.25)
     top = data.Ranks.max()
     for ax in grid.axes.flat:
         ax.set_xscale("log", base=2)
-        ax.set_yscale("log", base=2)
-        ax.plot([1, top], [1, top], "k--", lw=1)
+        if y == "Speedup":
+            ax.set_yscale("log", base=2)
+            ax.plot([1, top], [1, top], "k--", lw=1)
+        else:
+            ax.axhline(1, color="k", ls="--", lw=1)
         ax.grid(True, ls=":")
     grid.set_titles("{col_name} GPUs per Node")
     grid.figure.suptitle(title, y=1.02)
@@ -138,8 +142,6 @@ def main():
     parser.add_argument("--edge-ppn", default="1,2",
                         help="GPUs per node in the edge-length plot (Fig. 9 used 1 and 2 on Tuolumne)")
     parser.add_argument("--with-fine", action="store_true", help="plot fine-grained-memory runs as their own lines")
-    parser.add_argument("--pool-memory", action="store_true",
-                        help="count fine-grained-memory runs with the coarse ones (the paper's Frontier Table III rows)")
     parser.add_argument("--memory-check", action="store_true",
                         help="only compare coarse- and fine-grained-memory ST solve times, then stop")
     args = parser.parse_args()
@@ -148,12 +150,12 @@ def main():
         return
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    df = load(args.csvs, args.with_fine, args.pool_memory)
+    df = load(args.csvs, args.with_fine)
     df, base = sd.add_speedup(df, PROBLEM, CRAY, args.base_stat)
     df = sd.add_percent_improvement(df, PROBLEM, CRAY)
 
     print(f"Single-GPU {CRAY} solve time (seconds; speedup uses the {args.base_stat}) -- the paper's text "
-          "(means): Frontier 90.90 (30 GB) / 6.030 (2 GB), Tuolumne 43.18 / 3.023 (the 2026 data: 3.203)")
+          "(means): Frontier 90.90 (30 GB) / 6.030 (2 GB), Tuolumne 43.18 / 3.023 (the paper-era data: 3.203)")
     print(base.to_string(), "\n")
 
     table = sd.best_mean_speedup(df, PROBLEM + ["Label"])
@@ -178,10 +180,12 @@ def main():
                  xlabel="Mean halo edge length (bytes)")
         lineplot(sdf, "Ranks", "Speedup", args.out_dir / f"speedup-ranks-{system}.png",
                  f"{system}: strong-scaling speedup", logy=True, ideal=True)
-        speedup_by_ppn(sdf, args.out_dir / f"speedup-ranks-ppn-{system}.png",
-                       f"{system}: strong-scaling speedup by GPUs per node")
+        by_ppn(sdf, "Speedup", args.out_dir / f"speedup-ranks-ppn-{system}.png",
+               f"{system}: strong-scaling speedup by GPUs per node")
         lineplot(sdf, "Ranks", "Parallel Efficiency", args.out_dir / f"efficiency-ranks-{system}.png",
                  f"{system}: parallel efficiency")
+        by_ppn(sdf, "Parallel Efficiency", args.out_dir / f"efficiency-ranks-ppn-{system}.png",
+               f"{system}: parallel efficiency by GPUs per node")
         lineplot(sdf, "Ranks", "Percent Improvement", args.out_dir / f"percent-improvement-ppn-{system}.png",
                  f"{system}: improvement by GPUs per node", style="GPUs per Node")
         lineplot(sdf[sdf["Problem Size (GB)"] == sdf["Problem Size (GB)"].min()], "Ranks", "SetupTime",

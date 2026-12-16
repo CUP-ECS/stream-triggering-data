@@ -11,7 +11,6 @@ kernel) runs are left out unless --with-raw, and no-credit runs always. pingpong
 simultaneous exchange (both ranks send at once), not a ping-pong: its time per iteration is about
 one-way, so its bandwidth reads about twice the link's. Also prints the latency difference from Cray MPICH Send
 per size, to set against the paper's "12-39% (Send) and 12-49% (Rsend) lower, 32 B to 512 KB".
-Replaces pingpong-analysis.py and pingpong-analysis2.py.
 """
 
 import argparse

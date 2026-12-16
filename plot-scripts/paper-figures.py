@@ -168,7 +168,7 @@ ST_LABELS = ["Stream-Triggered Rsend", "Stream-Triggered Send",
 
 
 def cbg_improvement(paths, with_fine):
-    df = cbg.load(paths, with_fine, False)
+    df = cbg.load(paths, with_fine)
     df, _ = sd.add_speedup(df, cbg.PROBLEM, cbg.CRAY, "min")
     df = sd.add_percent_improvement(df, cbg.PROBLEM, cbg.CRAY)
     return df[df.Label != cbg.CRAY]
@@ -206,7 +206,7 @@ def cbg_speedup_ppn(paths, out, size=None):
     """Strong-scaling speedup by GPUs per node: one row per system, columns aligned by GPUs per
     node, one shared y-axis. size=None: both problem sizes, log2 y. size=<GB>: that size only,
     linear y (the ideal line clipped to the data)."""
-    df = cbg.load(paths, False, False)
+    df = cbg.load(paths, False)
     df, _ = sd.add_speedup(df, cbg.PROBLEM, cbg.CRAY, "min")
     if size is not None:
         df = df[df["Problem Size (GB)"] == size]
@@ -256,7 +256,7 @@ def cbg_speedup_ppn(paths, out, size=None):
 def cabana_figures(args):
     paths = args.cabana
     cbg_speedup_ppn(paths, args.out_dir / "cabanaghost-speedup-ppn.png")
-    for size in sorted(cbg.load(paths, False, False)["Problem Size (GB)"].unique()):
+    for size in sorted(cbg.load(paths, False)["Problem Size (GB)"].unique()):
         cbg_speedup_ppn(paths, args.out_dir / f"cabanaghost-speedup-ppn-{size}GB-linear.png", size=size)
 
     coarse = cbg_improvement(paths, with_fine=False)

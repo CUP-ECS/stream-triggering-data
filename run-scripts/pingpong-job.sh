@@ -9,7 +9,8 @@
 #   st-cxi-coarse             ST Send (sb) and Rsend (db), on- and off-node
 #   st-cxi-fine               the same, fine-grained memory
 #   st-cxi-coarse-no-credit   ST Send off-node with MPIA_ST_DISABLE_CREDIT=1
-#   st_raw-cxi-coarse         ST without packing kernels (sb)
+#   st_raw-cxi-coarse         ST Rsend without packing kernels, both ranks sending at once (not a
+#                             ping-pong; its Test line says sb)
 #   mpi                       Cray MPICH Send (sb) and Rsend (db), on- and off-node
 #   mpi_raw                   Cray MPICH without packing kernels (sb)
 #   ipc                       direct HIP IPC, on-node only

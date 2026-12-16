@@ -50,7 +50,8 @@ from. The parsers need only python3's standard library, so they can run on the c
 analysis scripts need `plot-scripts/python-requirements.txt`.
 
 Every job writes, for each run, a `Test: ...` line, the program's output, and then `Exit: <code>`.
-The parsers report runs that failed or never finished and leave them out.
+The parsers report runs that failed (a nonzero `Exit:`) or printed no timing, and leave them out.
+A run with its timing but no `Exit:` line (the job died after it) is kept.
 
 ## CSV formats
 
@@ -92,8 +93,9 @@ replaces (`2026-11-26-sweep64`, `2026-11-28-sweep64`) are at commit `675543f`. S
 ## How the tables are computed
 
 Speedup is against the **minimum** single-GPU Cray MPICH solve time. That's how the paper's Tables III
-and IV were computed (they reproduce exactly from the 2026 data, `git show a5ac4fd:data/...`),
+and IV were computed (they reproduce exactly from the paper-era data, `git show a5ac4fd:data/...`),
 although its text says the mean (`--base-stat mean`). The tables print mean ± **95% CI**. The paper
-printed the standard deviation, which is kept in `table3.csv`/`table4.csv`. For fine-grained memory
-(Frontier), compare it once against coarse (`CabanaGhost/scaling-analysis.py --memory-check`), then
-pool the two (`--pool-memory`, as the paper's Frontier rows did) or leave fine out.
+printed the standard deviation, which is kept in `table3.csv`/`table4.csv`. Fine-grained memory
+(Frontier) is compared with coarse by `CabanaGhost/scaling-analysis.py --memory-check` and plotted as
+its own variant (`--with-fine`). The paper's Frontier rows pooled the two; the current data isn't
+pooled, since fine is slower than coarse in most configurations.

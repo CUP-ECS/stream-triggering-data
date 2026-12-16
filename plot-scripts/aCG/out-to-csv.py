@@ -8,7 +8,8 @@ Reads run-scripts/acg-job.sh output (replaces the old top_level.py --parse and p
     stats: System,Nodes,PPN,Matrix,Rank,MsgsSentPerIter,MsgsRecvPerIter,BytesSentPerIter,
            BytesRecvPerIter,TotalBytesSent,TotalBytesRecv,Backend,Run
 Backend is mpi, mpi-no-ipc, st or rccl; SolveTime is aCG's "total solver time" (seconds); Run is
-the output file's name without .out. Runs that failed or never finished are reported and left out.
+the output file's name without .out. Runs that failed or printed no solver time are reported and
+left out.
 """
 
 import argparse

@@ -106,7 +106,7 @@ def add_speedup(df, problem, baseline, stat):
     problem: columns that name one strong-scaling problem (e.g. ["System", "Size"]).
     baseline: the Label whose 1-rank solve time is the reference.
     stat: "min" or "mean". The paper's Tables III and IV were computed against the minimum
-    single-GPU time (checked against the 2026 data in data/ before it was deleted), although its
+    single-GPU time (checked against the paper-era data, git show a5ac4fd:data/...), although its
     text says the mean; "min" reproduces the tables.
     Returns the per-problem baseline times (mean and min, for the record) as well.
     """

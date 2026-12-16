@@ -8,7 +8,7 @@ Reads run-scripts/cabana-ghost-job.sh output. Columns:
 Backend is cxi (stream triggering) or mpi (Cray MPICH); Buffering sb (Send) or db (Rsend); Memory
 coarse or fine; Size is gol's -n; SetupTime and SolveTime are gol's "Solver creation time" and
 "Solver solve time" (seconds); Run is the output file's name without .out. Runs that failed or
-never finished are reported and left out.
+printed no timing are reported and left out.
 """
 
 import argparse
