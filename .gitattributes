@@ -1,0 +1,2 @@
+# CSVs are data: LF everywhere, whatever wrote them
+*.csv text eol=lf

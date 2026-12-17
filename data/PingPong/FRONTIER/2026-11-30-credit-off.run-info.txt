@@ -1,0 +1,21 @@
+experiment: pingpong
+preset: full
+system: frontier
+label: 2026-11-30-credit-off
+prefix: /lustre/orion/csc698/scratch/dschafer/st-project/frontier/rocm7.14-mpich9.1.0
+submitted: 2026-11-30T09:45:16-05:00 from login05
+scripts: stream-triggering-data /lustre/orion/scratch/dschafer/csc698/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks 42cb196d88226e0312da41ba1d70ab5fab070ef5 clean
+modules: libfabric/2.3.1 PrgEnv-cray/8.7.0 cpe/26.03 cce/21.0.4 cray-mpich/9.1.0 rocm/7.14.1 craype-accel-amd-gfx90a metis/5.1.0
+SD_NODE_LIST: 2
+SD_REPEATS: 3
+SD_REPEAT_FIRST: 1
+SD_JOB_MINUTES: 45
+SD_CHAIN: none
+PP_START_EXP: 0
+PP_END_EXP: 15
+PP_EXPS: 
+PP_ITER_DIVISOR: 1
+PP_TESTS: st-cxi-coarse-no-credit st-cxi-coarse
+job: pingpong-2N-r1 6038809
+job: pingpong-2N-r2 6038810
+job: pingpong-2N-r3 6038811
