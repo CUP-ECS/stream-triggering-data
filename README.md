@@ -6,6 +6,17 @@ only holds what new runs need. Older scripts and data (the SC and CLUSTER submis
 in git history: `git log --diff-filter=D --name-only` lists what was removed, and
 `git show a5ac4fd:<path>` brings back a file as it was before the 2026 clean-up.
 
+## Commits cited here
+
+This README, `plot-scripts/PingPong/pingpong-compare.py` and the committed `*.manifest.txt` and
+`*.run-info.txt` files name commits of this repository (`a5ac4fd`, `e8aeb02`, `675543f`, and those the
+runs were submitted from) that were made on the `feat-sc-paper-tweaks` branch. That branch was
+squash-merged into `main` as PR #4, so they aren't in `main`'s history. Fetch them once, and every
+`git show <sha>:<path>` here works as written:
+```bash
+git fetch origin pull/4/head:pr-4
+```
+
 ## Layout
 
 | Path | What it is |
