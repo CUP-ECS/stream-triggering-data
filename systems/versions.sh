@@ -28,7 +28,7 @@ OFI_NCCL_SHA=80c6d32527bbf764dd06e87b05321b044da36220
 # module on Frontier, see frontier.modules).
 
 # Stream-triggering repositories: <directory name under -g> <url> <ref for a fresh clone>
-ST_REPO="stream-triggering https://github.com/mpi-advance/stream-triggering.git v0.8.0"
+ST_REPO="stream-triggering https://github.com/mpi-advance/stream-triggering.git develop"
 CABANA_REPO="Cabana https://github.com/CUP-ECS/Cabana.git mpi-advance-stream-halo"
 CABANAGHOST_REPO="CabanaGhost https://github.com/CUP-ECS/CabanaGhost.git develop"
 ACG_REPO="aCG https://github.com/COMPASS-PSAAP/aCG.git feat-initial-compass-run"
