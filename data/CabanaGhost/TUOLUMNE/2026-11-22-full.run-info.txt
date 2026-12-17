@@ -2,6 +2,7 @@ experiment: cabana-ghost
 preset: full
 system: tuolumne
 label: 2026-11-22-warmup
+renamed: 2026-12-17 from 2026-11-22-warmup (the label it was submitted and run under) to 2026-11-22-full, to match the other current batches
 prefix: /usr/WS1/derek/st-project/tuolumne/rocm7.14-mpich9.1.0
 submitted: 2026-11-22T15:36:42-08:00 from tuolumne2152
 scripts: stream-triggering-data /g/g16/derek/git/ST-project-testing/repos/stream-triggering-data feat-sc-paper-tweaks 3d7b36060d9d54712c1987f3076838541f30fc27 clean
